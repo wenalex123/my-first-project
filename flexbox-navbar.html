@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flexbox 响应式导航栏</title>
+  <style>
+    /* ========== 基础重置 ========== */
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f5f5f5;
+    }
+
+    /* ========== 导航栏容器：Flexbox 的核心 ========== */
+    .navbar {
+      display: flex;                /* 开启弹性盒子 */
+      justify-content: space-between; /* 左右两端对齐：logo 靠左，菜单靠右 */
+      align-items: center;          /* 垂直居中 */
+      flex-wrap: wrap;              /* 屏幕太窄时自动换行 */
+
+      background-color: #1a1a2e;
+      color: #fff;
+      padding: 0 24px;
+      min-height: 60px;
+    }
+
+    /* ========== Logo 区域 ========== */
+    .logo {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      /* flex 属性：不放大 不缩小 按内容撑开 */
+      flex: 0 0 auto;
+    }
+
+    /* ========== 菜单项容器：也用 Flexbox ========== */
+    .nav-links {
+      display: flex;          /* 菜单项横向排列 */
+      gap: 8px;               /* 项之间的间距（现代写法，替代 margin） */
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex-wrap: wrap;        /* 项目多了自动换行 */
+    }
+
+    .nav-links a {
+      display: block;
+      color: #ccc;
+      text-decoration: none;
+      padding: 20px 16px;
+      font-size: 15px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: #ffd166;
+    }
+
+    /* ========== 汉堡菜单（移动端显示） ========== */
+    .hamburger {
+      display: none;          /* 默认隐藏，手机端再显示 */
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 8px;
+    }
+    .hamburger span {
+      display: block;
+      width: 24px;
+      height: 2px;
+      background: #fff;
+      margin: 5px 0;
+      transition: 0.3s;
+    }
+
+    /* ========== 响应式：屏幕宽度 ≤ 640px ========== */
+    @media (max-width: 640px) {
+      .hamburger {
+        display: block;         /* 显示汉堡按钮 */
+      }
+
+      .nav-links {
+        display: none;          /* 默认隐藏菜单 */
+        width: 100%;            /* 菜单撑满宽度 */
+        flex-direction: column; /* 菜单竖向排列 */
+        padding-bottom: 12px;
+      }
+
+      .nav-links.open {
+        display: flex;          /* 点击汉堡后展开 */
+      }
+
+      .nav-links a {
+        padding: 12px 8px;
+      }
+    }
+
+    /* ========== 页面内容 ========== */
+    .content {
+      max-width: 720px;
+      margin: 40px auto;
+      padding: 0 20px;
+    }
+    .content h1 {
+      font-size: 28px;
+      color: #222;
+    }
+    .content p {
+      color: #555;
+      line-height: 1.7;
+    }
+    .content code {
+      background: #e8e8e8;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <!-- ====== 导航栏 ====== -->
+  <nav class="navbar">
+    <div class="logo">MySite</div>
+
+    <!-- 汉堡按钮（手机端可见） -->
+    <button class="hamburger" onclick="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- 菜单 -->
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#">首页</a></li>
+      <li><a href="#">产品</a></li>
+      <li><a href="#">关于</a></li>
+      <li><a href="#">联系</a></li>
+    </ul>
+  </nav>
+
+  <!-- ====== 页面内容 ====== -->
+  <div class="content">
+    <h1>Flexbox 是什么？</h1>
+    <p>
+      <strong>比喻：Flexbox 就像一个智能的书架分隔板。</strong>
+    </p>
+    <p>
+      普通书架隔板是固定的，书多了就塞不下。<br>
+      但 Flexbox 是<strong>弹性的硅胶隔板</strong>——书多的时候自动挤一挤，书少的时候自动松一松，始终让书排列得整整齐齐。
+    </p>
+    <p>
+      放在网页里：当你用 <code>display: flex</code>，里面的子元素就像被关进了一个弹性容器，它们会自动<strong>伸缩、换行、对齐</strong>，让你不用费劲算间距算位置。
+    </p>
+    <h2>关键属性（一句话解释）</h2>
+    <ul>
+      <li><code>display: flex</code> — 把容器变成"弹性盒子"</li>
+      <li><code>justify-content</code> — 水平方向怎么对齐（左？右？居中？两端？）</li>
+      <li><code>align-items</code> — 垂直方向怎么对齐（顶？底？居中？）</li>
+      <li><code>flex-wrap</code> — 放不下了要不要换行</li>
+      <li><code>gap</code> — 元素之间的间距（比一个个设 margin 方便多了）</li>
+    </ul>
+  </div>
+
+  <script>
+    function toggleMenu() {
+      document.getElementById('navLinks').classList.toggle('open');
+    }
+  </script>
+</body>
+</html>

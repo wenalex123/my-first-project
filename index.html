@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人名片 - 小文</title>
+  <style>
+    /* ========== 基础 ========== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0f0f0f;
+      color: #e0e0e0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+
+    /* ========== 卡片容器 ========== */
+    .card {
+      max-width: 600px;
+      width: 100%;
+      background: linear-gradient(135deg, #1a1a1a 0%, #141414 100%);
+      border: 1px solid #2a2a2a;
+      border-radius: 20px;
+      padding: 48px 40px;
+      position: relative;
+      overflow: hidden;
+
+      /* 淡入动画 */
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeInUp 0.8s ease forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 卡片顶部装饰光晕 */
+    .card::before {
+      content: "";
+      position: absolute;
+      top: -80px;
+      right: -80px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(255,255,255,0.03) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    /* ========== 右上角小标签 ========== */
+    .ai-badge {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-size: 11px;
+      color: #666;
+      letter-spacing: 0.5px;
+    }
+
+    /* ========== 头像占位 ========== */
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3a3a3a, #2a2a2a);
+      border: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 24px;
+    }
+
+    /* ========== 名字 + 职业标签 ========== */
+    .name {
+      font-size: 32px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 2px;
+      margin-bottom: 6px;
+
+      /* 逐字淡入 */
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.2s ease forwards;
+    }
+
+    .title-tag {
+      display: inline-block;
+      font-size: 13px;
+      color: #aaa;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid #333;
+      border-radius: 20px;
+      padding: 4px 16px;
+      margin-bottom: 28px;
+      letter-spacing: 1px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.35s ease forwards;
+    }
+
+    /* ========== 分割线 ========== */
+    .divider {
+      width: 40px;
+      height: 2px;
+      background: #333;
+      margin-bottom: 24px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.45s ease forwards;
+    }
+
+    /* ========== 个人简介 ========== */
+    .bio {
+      font-size: 15px;
+      line-height: 1.8;
+      color: #999;
+      margin-bottom: 28px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.55s ease forwards;
+    }
+
+    /* ========== 技能标签 ========== */
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .skill-tag {
+      padding: 6px 18px;
+      border-radius: 20px;
+      font-size: 13px;
+      color: #ccc;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid #2a2a2a;
+      cursor: default;
+      transition: all 0.25s ease;
+    }
+
+    .skill-tag:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: #555;
+      color: #fff;
+      transform: translateY(-2px);
+    }
+
+    /* 技能标签逐个延迟出现 */
+    .skill-tag:nth-child(1) { opacity: 0; animation: fadeInUp 0.5s 0.65s ease forwards; }
+    .skill-tag:nth-child(2) { opacity: 0; animation: fadeInUp 0.5s 0.75s ease forwards; }
+    .skill-tag:nth-child(3) { opacity: 0; animation: fadeInUp 0.5s 0.85s ease forwards; }
+
+    /* ========== 联系方式 ========== */
+    .contact {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.95s ease forwards;
+    }
+
+    .email {
+      font-size: 14px;
+      color: #777;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 微信二维码占位 */
+    .qrcode-placeholder {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: #1a1a1a;
+      border: 1px dashed #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      position: relative;
+    }
+    .qrcode-placeholder:hover {
+      border-color: #666;
+      color: #999;
+    }
+
+    /* 二维码弹出提示 */
+    .qrcode-placeholder::after {
+      content: "微信二维码";
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: #333;
+      color: #ccc;
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .qrcode-placeholder:hover::after {
+      opacity: 1;
+    }
+
+    /* ========== 社交链接按钮 ========== */
+    .social-links {
+      display: flex;
+      gap: 12px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 1.05s ease forwards;
+    }
+
+    .social-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 20px;
+      border-radius: 8px;
+      font-size: 14px;
+      text-decoration: none;
+      border: 1px solid #2a2a2a;
+      color: #aaa;
+      background: transparent;
+      transition: all 0.25s ease;
+    }
+    .social-btn:hover {
+      border-color: #555;
+      color: #fff;
+      background: rgba(255,255,255,0.1);
+      transform: translateY(-2px);
+    }
+
+    /* ========== 底部版权 ========== */
+    .footer-note {
+      text-align: center;
+      color: #555;
+      font-size: 12px;
+      margin-bottom: 16px;
+
+      opacity: 0;
+      animation: fadeInUp 0.6s 0.9s ease forwards;
+    }
+
+    /* ========== 响应式：手机端 ========== */
+    @media (max-width: 480px) {
+      .card {
+        padding: 36px 24px;
+        border-radius: 16px;
+      }
+      .name {
+        font-size: 26px;
+      }
+      .bio {
+        font-size: 14px;
+      }
+      .contact {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+      }
+      .social-links {
+        flex-direction: column;
+      }
+      .ai-badge {
+        top: 12px;
+        right: 14px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <!-- 右上角标记 -->
+    <span class="ai-badge">🤖 用 AI 辅助编程制作</span>
+
+    <!-- 头像占位 -->
+    <div class="avatar">👤</div>
+
+    <!-- 名字 + 职业 -->
+    <h1 class="name">小 文</h1>
+    <span class="title-tag">产品设计师 / 独立开发者</span>
+
+    <!-- 分割线 -->
+    <div class="divider"></div>
+
+    <!-- 个人简介 -->
+    <p class="bio">
+      热爱将复杂的想法转化为简洁的产品体验。擅长从零到一搭建项目，<br>
+      相信好的设计来自于对细节的执着和对用户的理解。<br>
+      目前专注于 AI 工具与效率产品的探索。
+    </p>
+
+    <!-- 技能标签 -->
+    <div class="skills">
+      <span class="skill-tag">🎨 产品设计</span>
+      <span class="skill-tag">💻 前端开发</span>
+      <span class="skill-tag">📊 AI 应用</span>
+    </div>
+
+    <!-- 联系方式 -->
+    <div class="contact">
+      <span class="email">✉️ xiaowen@example.com</span>
+      <span class="qrcode-placeholder">QR</span>
+    </div>
+
+    <!-- 底部版权 -->
+    <p class="footer-note">© 2026 用 AI 辅助编程制作</p>
+
+    <!-- 社交链接 -->
+    <div class="social-links">
+      <a href="#" class="social-btn">
+        GitHub
+      </a>
+      <a href="#" class="social-btn">
+        Twitter
+      </a>
+    </div>
+  </div>
+</body>
+</html>
